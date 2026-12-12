@@ -1,0 +1,37 @@
+import re
+import ipaddress
+
+def parse_ssh_failed_login(log_line):
+
+    match = re.search(
+        r"^(\w+\s+\d{1,2}\s+\d{2}:\d{2}:\d{2})"
+        r"\s+\w+\s+sshd\[\d+\]:\s+"
+        r"Failed password for (?:invalid user )?"
+        r"(\w+) from (\S+) port (\d+)\s+ssh2$", 
+        log_line
+    )
+    
+    if  not match:
+        return None
+    
+    timestamp = match.group(1)
+    username = match.group(2)
+    source_ip = match.group(3)
+    source_port = match.group(4)
+
+    try:
+        ipaddress.ip_address(source_ip)
+    except ValueError:
+        return None
+    
+    source_port = int(source_port)
+
+    if source_port < 1 or source_port > 65535: 
+        return None
+    
+    return {
+        "timestamp": timestamp,
+        "username": username,
+        "source_ip": source_ip,
+        "source_port": source_port
+    }
