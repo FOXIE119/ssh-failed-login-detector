@@ -11,7 +11,7 @@ def parse_ssh_failed_login(log_line):
         log_line
     )
     
-    if  not match:
+    if not match:
         return None
     
     timestamp = match.group(1)
@@ -35,3 +35,17 @@ def parse_ssh_failed_login(log_line):
         "source_ip": source_ip,
         "source_port": source_port
     }
+
+
+def process_log_files(input_file_path):
+    records = []
+    
+    with open(input_file_path, "r", encoding="utf-8") as file:
+        for line in file:
+            line = line.rstrip("\r\n")
+            result = parse_ssh_failed_login(line)
+
+            if result is not None:
+                records.append(result)
+
+    return records
