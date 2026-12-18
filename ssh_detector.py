@@ -49,3 +49,26 @@ def process_log_files(input_file_path):
                 records.append(result)
 
     return records
+
+def count_failed_logins(records):
+    counts ={}
+
+    for record in records:
+        ip = record["source_ip"]
+        counts[ip] = counts.get(ip, 0) + 1
+
+    return counts
+
+def get_targeted_usernames(records):
+    targeted_user = {}
+
+    for record in records:
+        ip = record["source_ip"]
+        username = record["username"]
+
+        if ip in targeted_user:
+            targeted_user[ip].add(username)
+        else:
+            targeted_user[ip] = {username}
+
+    return targeted_user
