@@ -153,3 +153,68 @@ def calculate_time_difference(first_record, second_record):
     time_difference = second_timestamp - first_timestamp
 
     return time_difference.total_seconds()
+
+
+def group_records_by_ip(records):
+    records_by_ip = {}
+
+    for record in records:
+        ip = record["source_ip"]
+
+        if ip in records_by_ip:
+            records_by_ip[ip].append(record)
+        else:
+            records_by_ip[ip] = [record]
+
+    return records_by_ip
+
+
+def detect_brute_force(records, threshold=5, window_seconds=300):
+    if type(threshold) is not int or threshold <= 0:
+        raise ValueError("Invalid threshold")
+
+    if type(window_seconds) is not int or window_seconds <= 0:
+        raise ValueError("Invalid window seconds")
+
+    alerts = []
+    records_by_ip = group_records_by_ip(records)
+
+    for ip, ip_records in records_by_ip.items():
+        sorted_records = sort_records_by_timestamp(ip_records)
+        left = 0
+        alert_triggered = False
+
+        for right in range(len(sorted_records)):
+            window_duration = calculate_time_difference(sorted_records[left], sorted_records[right])
+
+            while window_duration > window_seconds:
+                left += 1
+                window_duration = calculate_time_difference(sorted_records[left], sorted_records[right])
+
+            window_count = right - left + 1
+
+            if window_count >= threshold and not alert_triggered:
+                window_records = sorted_records[left:right + 1]
+
+                targeted_usernames = sorted(
+                    get_targeted_usernames(window_records)[ip]
+                )
+
+                alert = {
+                    "alert_type": "Potential SSH brute-force",
+                    "source_ip": ip,
+                    "failed_attempts": window_count,
+                    "targeted_usernames": targeted_usernames,
+                    "first_attempt": window_records[0]["parsed_timestamp"],
+                    "last_attempt": window_records[-1]["parsed_timestamp"],
+                    "duration_seconds": window_duration
+                }
+
+                alerts.append(alert)
+                alert_triggered = True
+
+            if window_count < threshold:
+                alert_triggered = False
+
+    return alerts
+
