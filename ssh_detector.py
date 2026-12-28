@@ -218,3 +218,15 @@ def detect_brute_force(records, threshold=5, window_seconds=300):
 
     return alerts
 
+
+def generate_summary(records, alerts):
+
+    summary = {
+        "total_failed_logins": len(records),
+        "unique_source_ips": len({record["source_ip"] for record in records}),
+        "unique_targeted_usernames": len({record["username"] for record in records}),
+        "total_alerts": len(alerts),
+        "suspicious_source_ips": len({alert["source_ip"] for alert in alerts})
+    }
+
+    return summary
