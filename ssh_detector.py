@@ -230,3 +230,36 @@ def generate_summary(records, alerts):
     }
 
     return summary
+
+
+def print_report(summary, alerts):
+    print("=" * 40)
+    print("SSH Failed Login Report")
+    print("=" * 40)
+
+    print("\nSummary:")
+    print(f"Total failed logins: {summary['total_failed_logins']}")
+    print(f"Unique source IPs: {summary['unique_source_ips']}")
+    print(f"Unique targeted usernames: {summary['unique_targeted_usernames']}")
+    print(f"Total alerts: {summary['total_alerts']}")
+    print(f"Suspicious source IPs: {summary['suspicious_source_ips']}")
+
+    print("\nDetection Alerts:")
+
+    if not alerts:
+        print("No potential SSH brute-force activity detected.")
+    
+    for index, alert in enumerate(alerts, start=1):
+        print("-" * 40)
+        print(f"Alert {index}")
+        print(f"Alert type: {alert['alert_type']}")
+        print(f"Source IP: {alert['source_ip']}")
+        print(f"Failed attempts: {alert['failed_attempts']}")
+        print(f"Targeted usernames: {', '.join(alert['targeted_usernames'])}")
+        print(f"First attempt: {alert['first_attempt']}")
+        print(f"Last attempt: {alert['last_attempt']}")
+        print(f"Duration: {alert['duration_seconds']} seconds")
+
+    if alerts:
+        print("-" * 40)
+    
